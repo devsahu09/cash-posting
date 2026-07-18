@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cash Posting · Cash App — RCM</title>
+
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Select2 4.0.13 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet">
+
+    <style>
+    /* ============================================================
+       Cash App — RCM  |  Global theme + Cash Posting grid styling
+       (site.css + cash_posting.css inlined into this single file)
+       ============================================================ */
+
+    :root {
+        --primary-color: #0ea5e9;   /* sky blue — primary buttons / links       */
+        --primary-hover: #0284c7;
+        --dark-sidebar-bg: #0f172a; /* navy header bar                          */
+        --secondary-color: #64748b; /* slate grey                               */
+        --success-color: #16a34a;   /* green — Apply Filters / post actions     */
+        --warning-color: #f59e0b;   /* amber — edit / escalation                */
+        --danger-color: #dc2626;
+        --background-color: #f1f5f9;
+        --surface-color: #ffffff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.10);
+        --border-radius: 8px;
+        --border-color: #e2e8f0;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    /* ---- Top bar -------------------------------------------------- */
+    .app-topbar {
+        background: var(--dark-sidebar-bg);
+        color: #e2e8f0;
+        padding: 0.65rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .app-topbar .brand {
+        font-weight: 700;
+        letter-spacing: .3px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+    .app-topbar .brand .brand-badge {
+        background: var(--primary-color);
+        color: #fff;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: .75rem;
+    }
+    .app-topbar .topbar-user { font-size: .85rem; color: #cbd5e1; display: flex; align-items: center; gap: .5rem; }
+
+    /* ---- Buttons -------------------------------------------------- */
+    .btn { border-radius: var(--border-radius); font-weight: 600; }
+    .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
+    .btn-primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-outline-primary { color: var(--primary-color); border-color: var(--primary-color); }
+    .btn-outline-primary:hover { background-color: var(--primary-color); border-color: var(--primary-color); }
+
+    /* Primary action button (matches reference "Search" blue) */
+    .btn-apply {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #fff;
+        font-weight: 700;
+        line-height: 1.15;
+        white-space: normal;
+    }
+    .btn-apply:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+
+    /* ---- Cards ---------------------------------------------------- */
+    .card { border-radius: var(--border-radius); box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
+
+    /* ---- Table base ---------------------------------------------- */
+    .table th {
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: .4px;
+    }
+
+    /* ---- Filter labels / controls (light theme) ------------------ */
+    .form-label.small { font-weight: 700; color: var(--text-primary); margin-bottom: .25rem; }
+
+    /* Export as a borderless link, top-right (per reference) */
+    .btn-export { color: var(--text-secondary); border: none; background: transparent; font-weight: 600; }
+    .btn-export:hover { color: var(--text-primary); background: transparent; }
+
+    /* ---- Select2 multiselect tags (blue chips) ------------------- */
+    .select2-container .select2-selection--multiple { min-height: 38px; border: 1px solid #ced4da; border-radius: .375rem; padding-top: 2px; }
+    .select2-container .select2-search--inline .select2-search__field { margin-top: 6px; }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #0d6efd; border: none; color: #fff; margin-top: 5px; padding: 2px 8px; border-radius: 4px;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: #fff; margin-right: 5px; border-right: 1px solid rgba(255,255,255,.3); padding-right: 5px;
+    }
+    .select2-container { width: 100% !important; }
+
+    /* ---- Compact bordered grid — light header (per reference) ---- */
+    .table-grid { border: 1px solid #e2e8f0 !important; border-collapse: collapse !important; }
+    .table-grid thead th {
+        background-color: #f8fafc !important;
+        color: #475569 !important;
+        border-bottom: 2px solid #cbd5e1 !important;
+        border-right: 1px solid #e2e8f0 !important;
+        font-size: .72rem !important;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: .3px;
+        padding: .7rem .5rem !important;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .table-grid tbody td {
+        border-right: 1px solid #eef2f6 !important;
+        border-bottom: 1px solid #eef2f6 !important;
+        font-size: .82rem !important;
+        padding: .6rem .5rem !important;
+        vertical-align: top;
+    }
+    .table-grid tbody tr:hover { background-color: #f8fafc !important; }
+    .table-grid .cursor-pointer:hover { background-color: #f1f5f9 !important; }
+
+    .sort-icon { display: inline-flex; align-items: center; justify-content: center; width: 12px; margin-left: 4px; font-size: 10px; line-height: 1; color: #94a3b8; }
+    .th-inner { display: flex; align-items: center; width: 100%; }
+    th.text-end .th-inner { justify-content: flex-end; }
+
+    /* Status pills */
+    .badge.rounded-pill { font-weight: 600; }
+
+    /* Currency alignment */
+    .text-end { text-align: right !important; }
+    .amt { white-space: nowrap; }
+
+    /* Row status dropdown */
+    .row-status { display: inline-block; }
+
+    /* Totals row */
+    .table-grid tr.totals-row td { background: #f1f5f9 !important; font-weight: 700; border-top: 2px solid #cbd5e1 !important; }
+    </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="app-topbar">
+    <div class="brand"><span class="brand-badge">Cash App</span> RCM · Deposit Reconciliation</div>
+    <div class="topbar-user"><i data-feather="user"></i> Treasury / CRM</div>
+</div>
+
+<div class="container-fluid py-3">
+
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-0">Cash Posting</h4>
+            <div class="text-muted small">Manage deposit reconciliation and posting across practices</div>
+        </div>
+        <button class="btn btn-export" onclick="exportResults()"><i data-feather="download"></i> Export</button>
+    </div>
+
+    <!-- Primary filter bar (always visible): Status + PMS + Search + Search/Apply Filters/Clear -->
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Status</label>
+                    <select class="form-select select2-multi" id="fStatus" multiple="multiple"></select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">PMS</label>
+                    <select class="form-select" id="fPms">
+                        <option value="">All PMS</option>
+                        <option>Encompass</option>
+                        <option>Officemate</option>
+                        <option>Crystal</option>
+                        <option>Revolution</option>
+                        <option>Orbit</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small d-none d-md-block">&nbsp;</label>
+                    <input type="text" class="form-control" id="fSearch"
+                           placeholder="Search Practice, Account, Check #, Carrier..."
+                           onkeyup="if(event.key==='Enter') applyFilters()">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small d-none d-md-block">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-apply px-4" onclick="applyFilters()">Search</button>
+                        <button class="btn btn-outline-primary" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#advancedFilters" aria-expanded="false">
+                            <i data-feather="filter"></i> Apply Filters
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="clearFilters()">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced filters (revealed on clicking "Apply Filters") -->
+    <div class="collapse mb-3" id="advancedFilters">
+        <div class="card">
+            <div class="card-body bg-light">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small">Deposit Date</label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="fFrom">
+                            <span class="input-group-text">-</span>
+                            <input type="date" class="form-control" id="fTo">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Practice Group</label>
+                        <select class="form-select" id="fPractice"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Carrier Group</label>
+                        <select class="form-select" id="fCarrier"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Carrier SubGroup</label>
+                        <select class="form-select" id="fSubGroup"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Business Line</label>
+                        <select class="form-select" id="fBusiness"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Payment Total Range</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="fMinTotal" placeholder="Min">
+                            <span class="input-group-text">to</span>
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="fMaxTotal" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex justify-content-end mt-2">
+                        <button class="btn btn-secondary me-2" onclick="clearFilters()">Reset</button>
+                        <button class="btn btn-success" onclick="applyFilters()">Apply Filters</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-grid align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="cursor-pointer" onclick="sort('depositDate')"><div class="th-inner">Deposit Date<i class="sort-icon">&#9650;&#9660;</i></div></th>
+                        <th class="cursor-pointer" onclick="sort('bank')"><div class="th-inner">Bank</div></th>
+                        <th class="cursor-pointer" onclick="sort('account')"><div class="th-inner">Account</div></th>
+                        <th class="cursor-pointer" onclick="sort('practice')"><div class="th-inner">Practice</div></th>
+                        <th>Check #</th>
+                        <th class="cursor-pointer" onclick="sort('carrier')"><div class="th-inner">Carrier</div></th>
+                        <th class="text-end cursor-pointer" onclick="sort('paymentTotal')"><div class="th-inner">Payment Total</div></th>
+                        <th class="text-end cursor-pointer" onclick="sort('amountPosted')"><div class="th-inner">Payment Posted</div></th>
+                        <th class="text-end">Remaining</th>
+                        <th>Change Status</th>
+                        <th>Last Modified Date</th>
+                        <th>Modified By</th>
+                        <th class="text-center">Activity Log</th>
+                    </tr>
+                </thead>
+                <tbody id="gridBody"></tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
+            <div class="d-flex align-items-center">
+                <label class="me-2 small fw-bold mb-0">Items per page:</label>
+                <select class="form-select form-select-sm" style="width:80px;" onchange="changePageSize(this.value)">
+                    <option>25</option><option>50</option><option>100</option>
+                </select>
+            </div>
+            <span class="text-muted small" id="pagingInfo">Showing 0-0 of 0</span>
+            <nav><ul class="pagination pagination-sm mb-0" id="pager"></ul></nav>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Update Status -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Update Status</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label fw-bold">New Status</label>
+        <input type="text" class="form-control" id="st_NewStatusNameDisplay" readonly>
+      </div>
+      <div class="mb-3" id="amountGroup">
+        <label class="form-label fw-bold">Partial Posted Amt <span class="text-danger">*</span></label>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <input type="number" step="0.01" class="form-control" id="st_Amount" placeholder="0.00" oninput="updateRemainPreview()">
+        </div>
+        <div class="form-text">Payment Total: <span id="st_TotalRef">$0.00</span> · Remaining after posting: <span id="st_RemainRef">$0.00</span></div>
+      </div>
+      <div class="mb-3" id="pmsGroup">
+        <label class="form-label fw-bold">PMS <span class="text-danger">*</span></label>
+        <select class="form-select" id="st_Pms">
+          <option value="">Select PMS...</option>
+          <option>Encompass</option>
+          <option>Officemate</option>
+          <option>Crystal</option>
+          <option>Revolution</option>
+          <option>Orbit</option>
+        </select>
+      </div>
+      <div class="mb-3" id="reasonGroup">
+        <label class="form-label fw-bold">Reason <span class="text-danger">*</span></label>
+        <select class="form-select" id="st_Reason"><option value="">Select Reason...</option></select>
+      </div>
+      <div class="mb-1">
+        <label class="form-label fw-bold">Additional Notes <span class="text-danger" id="notesReq">*</span></label>
+        <textarea class="form-control" id="st_Notes" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer d-flex w-100 justify-content-between flex-nowrap">
+      <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-primary px-4" onclick="confirmStatusUpdate()">Update</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- Activity Log -->
+<div class="modal fade" id="activityLogModal" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Activity Log</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-3">
+        <label class="form-label fw-bold">Add Note</label>
+        <div class="input-group">
+          <input type="text" class="form-control" id="newActivityNote" placeholder="Enter note...">
+          <button class="btn btn-primary" onclick="saveActivityNote()">Save Note</button>
+        </div>
+      </div>
+      <hr>
+      <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="bg-light sticky-top">
+            <tr>
+              <th>Transaction Date</th><th>Modified Date</th><th>User</th>
+              <th>Status Change</th><th>Reason</th><th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="activityLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- toast-lite -->
+<div id="toast" style="display:none;position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:.6rem 1rem;border-radius:8px;box-shadow:var(--card-shadow);z-index:1080;"></div>
+
+<!-- Third-party libraries (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.2/dist/feather.min.js"></script>
+
+<script>
+/* ============================================================
+   Cash Posting Queue — mock data + grid / filter / status / activity
+   (cash_posting.js inlined into this single file)
+   ============================================================ */
+
+const CURRENT_USER = "Admin User";
+
+// ---- Reference data -------------------------------------------------------
+const PRACTICE_GROUPS = ["Blount County Eye Center (297)", "Accent Vision Specialists (206)",
+    "Wildwood (Sass) (113)", "Clearview Optical (415)", "Summit Eye Associates (321)"];
+const CARRIER_GROUPS = ["Spectera (Commercial)", "BCBS of NM (Other)", "VSP (Commercial)",
+    "EyeMed (Commercial)", "Medicare (Government)"];
+const CARRIER_SUBGROUPS = ["Commercial", "Government", "Other", "Self-Pay"];
+const BUSINESS_LINES = ["Medical", "Optical", "Contacts", "Refraction"];
+const REASON_CODES = ["Duplicate payment", "Adjustment applied", "Manual correction",
+    "Payer error", "Claim/Patient missing", "Variance resolved"];
+
+// Posting workflow statuses. Selecting a status flagged "modal:true" opens the
+// Update-Status popup (Reason + Notes) — matching Payment Queue behavior.
+const STATUS = {
+    "Not Started":          { badge: "bg-secondary" },
+    "Partial Posted":       { badge: "bg-warning text-dark", modal: true, amount: true, pms: true, notesRequired: false },
+    "Escalation Needed":    { badge: "bg-danger", modal: true, notesRequired: true },
+    "Posted":               { badge: "bg-success", modal: true, pms: true, notesRequired: false },
+    "Resolved with Reason": { badge: "bg-primary", modal: true, reason: true, notesRequired: true }
+};
+
+// ---- Sample deposits ------------------------------------------------------
+function seedActivity(d) {
+    return [{ transactionDate: d.depositDate, modifiedDate: d.lastModified + ", 7:59:45 AM",
+              user: d.modifiedBy, status: d.status, reason: "-", notes: "Entry created" }];
+}
+const DEPOSITS = [
+    // --- Encompass ---
+    { id: 1, depositDate: "04/14/2026", bank: "JP Morgan Chase", account: "883919786",
+      practice: "Blount County Eye Center (297)", source: "ACH", checkNo: "110585194",
+      carrier: "Spectera (Commercial)", subGroup: "Commercial", businessLine: "Medical",
+      paymentTotal: 505.60, amountPosted: 505.60, status: "Posted", pms: "Encompass",
+      lastModified: "04/14/2026", modifiedBy: "Admin User" },
+    { id: 2, depositDate: "04/12/2026", bank: "Bank of America", account: "334037089653",
+      practice: "Blount County Eye Center (297)", source: "ACH", checkNo: "110584991",
+      carrier: "Medicare (Government)", subGroup: "Government", businessLine: "Medical",
+      paymentTotal: 2310.18, amountPosted: 1200.00, status: "Partial Posted", pms: "Encompass",
+      lastModified: "04/12/2026", modifiedBy: "Admin User" },
+    // --- Officemate ---
+    { id: 3, depositDate: "04/14/2026", bank: "JP Morgan Chase", account: "883767870",
+      practice: "Accent Vision Specialists (206)", source: "ACH", checkNo: "C26103E15288730",
+      carrier: "BCBS of NM (Other)", subGroup: "Other", businessLine: "Medical",
+      paymentTotal: 109.27, amountPosted: 109.27, status: "Posted", pms: "Officemate",
+      lastModified: "04/14/2026", modifiedBy: "Admin User" },
+    { id: 4, depositDate: "04/12/2026", bank: "Wells Fargo", account: "774100238841",
+      practice: "Accent Vision Specialists (206)", source: "ACH", checkNo: "778119887",
+      carrier: "VSP (Commercial)", subGroup: "Commercial", businessLine: "Refraction",
+      paymentTotal: 640.00, amountPosted: 300.00, status: "Partial Posted", pms: "Officemate",
+      lastModified: "04/12/2026", modifiedBy: "Admin User" },
+    // --- Crystal ---
+    { id: 5, depositDate: "04/14/2026", bank: "Bank of America", account: "334037089653",
+      practice: "Wildwood (Sass) (113)", source: "ACH", checkNo: "110585269",
+      carrier: "Spectera (Commercial)", subGroup: "Commercial", businessLine: "Optical",
+      paymentTotal: 522.97, amountPosted: 522.97, status: "Posted", pms: "Crystal",
+      lastModified: "04/14/2026", modifiedBy: "Admin User" },
+    { id: 6, depositDate: "04/11/2026", bank: "JP Morgan Chase", account: "883767870",
+      practice: "Clearview Optical (415)", source: "Check", checkNo: "44118",
+      carrier: "EyeMed (Commercial)", subGroup: "Commercial", businessLine: "Optical",
+      paymentTotal: 431.72, amountPosted: 200.00, status: "Partial Posted", pms: "Crystal",
+      lastModified: "04/11/2026", modifiedBy: "Admin User" },
+    // --- Revolution ---
+    { id: 7, depositDate: "04/13/2026", bank: "Wells Fargo", account: "774100238841",
+      practice: "Clearview Optical (415)", source: "ACH", checkNo: "778120043",
+      carrier: "VSP (Commercial)", subGroup: "Commercial", businessLine: "Optical",
+      paymentTotal: 1240.00, amountPosted: 1240.00, status: "Posted", pms: "Revolution",
+      lastModified: "04/13/2026", modifiedBy: "Admin User" },
+    { id: 8, depositDate: "04/10/2026", bank: "Bank of America", account: "334099120044",
+      practice: "Summit Eye Associates (321)", source: "ACH", checkNo: "110583777",
+      carrier: "BCBS of NM (Other)", subGroup: "Other", businessLine: "Medical",
+      paymentTotal: 980.00, amountPosted: 450.00, status: "Partial Posted", pms: "Revolution",
+      lastModified: "04/10/2026", modifiedBy: "Admin User" },
+    // --- Orbit ---
+    { id: 9, depositDate: "04/13/2026", bank: "JP Morgan Chase", account: "883919786",
+      practice: "Summit Eye Associates (321)", source: "Check", checkNo: "44120",
+      carrier: "EyeMed (Commercial)", subGroup: "Commercial", businessLine: "Contacts",
+      paymentTotal: 875.45, amountPosted: 875.45, status: "Escalation Needed", pms: "Orbit",
+      lastModified: "04/13/2026", modifiedBy: "Admin User" },
+    { id: 10, depositDate: "04/09/2026", bank: "Wells Fargo", account: "774188220091",
+      practice: "Wildwood (Sass) (113)", source: "ACH", checkNo: "778118442",
+      carrier: "Medicare (Government)", subGroup: "Government", businessLine: "Optical",
+      paymentTotal: 1560.30, amountPosted: 1560.30, status: "Posted", pms: "Orbit",
+      lastModified: "04/09/2026", modifiedBy: "Admin User" },
+    // --- Not yet posted (no PMS assigned) ---
+    { id: 11, depositDate: "04/14/2026", bank: "JP Morgan Chase", account: "883767870",
+      practice: "Accent Vision Specialists (206)", source: "ACH", checkNo: "110585310",
+      carrier: "VSP (Commercial)", subGroup: "Commercial", businessLine: "Optical",
+      paymentTotal: 64.00, amountPosted: 0.00, status: "Not Started",
+      lastModified: "04/14/2026", modifiedBy: "System" },
+    { id: 12, depositDate: "04/14/2026", bank: "Bank of America", account: "334037089653",
+      practice: "Blount County Eye Center (297)", source: "ACH", checkNo: "110585402",
+      carrier: "Spectera (Commercial)", subGroup: "Commercial", businessLine: "Medical",
+      paymentTotal: 318.90, amountPosted: 0.00, status: "Not Started",
+      lastModified: "04/14/2026", modifiedBy: "System" }
+];
+DEPOSITS.forEach(d => d.activity = seedActivity(d));
+
+// ---- State ----------------------------------------------------------------
+const state = { page: 1, size: 25, sortCol: null, sortDir: 1, filtered: [...DEPOSITS] };
+const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+let statusModal, activityLogModal;
+let pending = null;          // { id, oldStatus, newStatus }
+let statusSubmitted = false;
+let currentActivityId = null;
+
+// ---- Init -----------------------------------------------------------------
+$(function () {
+    statusModal = new bootstrap.Modal(document.getElementById('statusModal'));
+    activityLogModal = new bootstrap.Modal(document.getElementById('activityLogModal'));
+
+    // Revert the row dropdown if the status modal is dismissed without submit
+    document.getElementById('statusModal').addEventListener('hide.bs.modal', function () {
+        if (!statusSubmitted && pending) $('#selStatus_' + pending.id).val(pending.oldStatus);
+        statusSubmitted = false;
+    });
+
+    // Status multiselect (Select2)
+    Object.keys(STATUS).forEach(s => $('#fStatus').append(`<option value="${s}">${s}</option>`));
+    $('#fStatus').select2({ placeholder: 'All', width: '100%', allowClear: true });
+
+    // Reason codes
+    REASON_CODES.forEach(r => $('#st_Reason').append(`<option value="${r}">${r}</option>`));
+
+    // Advanced-panel dropdowns
+    fillSelect('#fPractice', PRACTICE_GROUPS, 'Select Practice Group');
+    fillSelect('#fCarrier', CARRIER_GROUPS, 'Select Carrier Group');
+    fillSelect('#fSubGroup', CARRIER_SUBGROUPS, 'Select Carrier SubGroup');
+    fillSelect('#fBusiness', BUSINESS_LINES, 'Select Business Line');
+    render();
+    if (window.feather) feather.replace();
+});
+
+function fillSelect(sel, items, placeholder) {
+    const $s = $(sel);
+    $s.append(`<option value="" selected>${placeholder}</option>`);
+    items.forEach(i => $s.append(`<option value="${i}">${i}</option>`));
+}
+
+// Mask helper — first `keep` chars then "..." (hides the remainder)
+function mask(v, keep = 5) {
+    if (v === null || v === undefined || v === '') return '-';
+    v = String(v);
+    return v.length > keep ? v.slice(0, keep) + '...' : v;
+}
+
+// ---- Filters --------------------------------------------------------------
+function applyFilters() {
+    const statuses = $('#fStatus').val() || [];
+    const pms = $('#fPms').val();
+    const search = ($('#fSearch').val() || '').trim().toLowerCase();
+    const from = $('#fFrom').val(), to = $('#fTo').val();
+    const practice = $('#fPractice').val(), carrier = $('#fCarrier').val();
+    const sub = $('#fSubGroup').val(), biz = $('#fBusiness').val();
+    const minTotal = parseFloat($('#fMinTotal').val());
+    const maxTotal = parseFloat($('#fMaxTotal').val());
+
+    state.filtered = DEPOSITS.filter(d => {
+        if (statuses.length && !statuses.includes(d.status)) return false;
+        if (pms && d.pms !== pms) return false;
+        if (search) {
+            const hay = `${d.bank} ${d.account} ${d.checkNo} ${d.carrier} ${d.practice}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+        }
+        if (practice && d.practice !== practice) return false;
+        if (carrier && d.carrier !== carrier) return false;
+        if (sub && d.subGroup !== sub) return false;
+        if (biz && d.businessLine !== biz) return false;
+        if (!isNaN(minTotal) && d.paymentTotal < minTotal) return false;
+        if (!isNaN(maxTotal) && d.paymentTotal > maxTotal) return false;
+        if (from && toDate(d.depositDate) < new Date(from)) return false;
+        if (to && toDate(d.depositDate) > new Date(to)) return false;
+        return true;
+    });
+    state.page = 1;
+    render();
+}
+
+function clearFilters() {
+    $('#fFrom,#fTo,#fMinTotal,#fMaxTotal,#fSearch').val('');
+    $('#fPms').val('');
+    $('#fStatus').val(null).trigger('change');
+    $('#fPractice,#fCarrier,#fSubGroup,#fBusiness').val('').trigger('change');
+    state.filtered = [...DEPOSITS];
+    state.page = 1;
+    render();
+}
+
+function toDate(mdy) { const [m, d, y] = mdy.split('/'); return new Date(`${y}-${m}-${d}`); }
+
+// ---- Sorting --------------------------------------------------------------
+function sort(col) {
+    if (state.sortCol === col) state.sortDir *= -1; else { state.sortCol = col; state.sortDir = 1; }
+    state.filtered.sort((a, b) => {
+        let x = a[col], y = b[col];
+        if (col === 'depositDate') { x = toDate(x); y = toDate(y); }
+        if (typeof x === 'string') return x.localeCompare(y) * state.sortDir;
+        return (x - y) * state.sortDir;
+    });
+    render();
+}
+
+// ---- Render ---------------------------------------------------------------
+function render() {
+    const total = state.filtered.length;
+    const pages = Math.max(1, Math.ceil(total / state.size));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * state.size;
+    const rows = state.filtered.slice(start, start + state.size);
+
+    const body = $('#gridBody').empty();
+    if (!rows.length) {
+        body.append('<tr><td colspan="13" class="text-center py-5 text-muted">No deposits match the current filters.</td></tr>');
+    }
+
+    let sumTotal = 0, sumPosted = 0, sumRemaining = 0;
+
+    rows.forEach(d => {
+        const remaining = d.paymentTotal - d.amountPosted;
+        sumTotal += d.paymentTotal; sumPosted += d.amountPosted; sumRemaining += remaining;
+
+        // Change Status dropdown (current status pre-selected)
+        let opts = '';
+        Object.keys(STATUS).forEach(s => {
+            opts += `<option value="${s}" ${s === d.status ? 'selected' : ''}>${s}</option>`;
+        });
+
+        body.append(`
+        <tr>
+            <td class="amt">${d.depositDate}</td>
+            <td>${d.bank}</td>
+            <td title="${d.account}">${mask(d.account)}</td>
+            <td>${d.practice}</td>
+            <td title="${d.checkNo}">${mask(d.checkNo)}</td>
+            <td>${d.carrier}</td>
+            <td class="text-end amt">${fmt.format(d.paymentTotal)}</td>
+            <td class="text-end amt">${fmt.format(d.amountPosted)}</td>
+            <td class="text-end amt fw-bold">${fmt.format(remaining)}</td>
+            <td>
+                <select id="selStatus_${d.id}" class="form-select form-select-sm row-status"
+                        style="width:170px;" onchange="onStatusChange(${d.id}, this.value)">
+                    ${opts}
+                </select>
+            </td>
+            <td class="small">${d.lastModified}</td>
+            <td>${d.modifiedBy}</td>
+            <td class="text-center">
+                <button class="btn btn-sm btn-outline-info border-0" title="Activity Log" onclick="viewActivity(${d.id})">
+                    <i data-feather="eye"></i>
+                </button>
+            </td>
+        </tr>`);
+    });
+
+    if (rows.length) {
+        body.append(`
+        <tr class="totals-row">
+            <td colspan="6" class="text-end">Page totals</td>
+            <td class="text-end amt">${fmt.format(sumTotal)}</td>
+            <td class="text-end amt">${fmt.format(sumPosted)}</td>
+            <td class="text-end amt text-success">${fmt.format(sumRemaining)}</td>
+            <td colspan="4"></td>
+        </tr>`);
+    }
+
+    const shownStart = total ? start + 1 : 0;
+    const shownEnd = Math.min(start + state.size, total);
+    $('#pagingInfo').text(`Showing ${shownStart}-${shownEnd} of ${total}`);
+    renderPager(pages);
+
+    if (window.feather) feather.replace();
+}
+
+// ---- Pagination -----------------------------------------------------------
+function renderPager(pages) {
+    const ul = $('#pager').empty();
+    const add = (label, page, disabled, active) => ul.append(
+        `<li class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="goto(${page});return false;">${label}</a></li>`);
+    add('&laquo;', state.page - 1, state.page === 1, false);
+    for (let p = 1; p <= pages; p++) add(p, p, false, p === state.page);
+    add('&raquo;', state.page + 1, state.page === pages, false);
+}
+function goto(p) { state.page = p; render(); }
+function changePageSize(v) { state.size = parseInt(v, 10); state.page = 1; render(); }
+
+// ---- Change Status --------------------------------------------------------
+function find(id) { return DEPOSITS.find(d => d.id === id); }
+
+function onStatusChange(id, newStatus) {
+    const d = find(id);
+    if (!d || newStatus === d.status) return;
+    const cfg = STATUS[newStatus] || {};
+
+    if (cfg.modal) {
+        // Open the Update-Status popup
+        pending = { id, oldStatus: d.status, newStatus };
+        statusSubmitted = false;
+        $('#st_NewStatusNameDisplay').val(newStatus);
+        $('#st_Reason').val('');
+        $('#st_Notes').val('');
+        $('#st_Pms').val('');
+        $('#st_Amount').val('');
+
+        cfg.reason ? $('#reasonGroup').show() : $('#reasonGroup').hide();
+        cfg.pms ? $('#pmsGroup').show() : $('#pmsGroup').hide();
+        if (cfg.amount) {
+            $('#amountGroup').show();
+            $('#st_TotalRef').text(fmt.format(d.paymentTotal));
+            $('#st_RemainRef').text(fmt.format(d.paymentTotal));
+        } else {
+            $('#amountGroup').hide();
+        }
+        // Notes asterisk only when required
+        $('#notesReq').toggle(!!cfg.notesRequired);
+        statusModal.show();
+    } else {
+        commitStatus(id, newStatus, '', 'Status changed to ' + newStatus);
+    }
+}
+
+// Live "Remaining after posting" preview in the modal
+function updateRemainPreview() {
+    if (!pending) return;
+    const d = find(pending.id);
+    const amt = parseFloat($('#st_Amount').val());
+    const remain = d.paymentTotal - (isNaN(amt) ? 0 : amt);
+    $('#st_RemainRef').text(fmt.format(remain));
+}
+
+function confirmStatusUpdate() {
+    if (!pending) return;
+    const cfg = STATUS[pending.newStatus] || {};
+    const reason = $('#st_Reason').val();
+    const notes = ($('#st_Notes').val() || '').trim();
+    const pms = $('#st_Pms').val();
+
+    let amount = null;
+    if (cfg.amount) {
+        const d = find(pending.id);
+        amount = parseFloat($('#st_Amount').val());
+        if (isNaN(amount) || amount <= 0) { flash('Enter a valid posted amount.'); return; }
+        if (amount > d.paymentTotal) { flash('Posted amount cannot exceed Payment Total.'); return; }
+    }
+    if (cfg.pms && !pms) { flash('PMS selection is required.'); return; }
+    if (cfg.reason && !reason) { flash('Reason is required.'); return; }
+    if (cfg.notesRequired && !notes) { flash('Additional notes are required.'); return; }
+
+    statusSubmitted = true;
+    commitStatus(pending.id, pending.newStatus, reason || '-', notes, amount, pms);
+    statusModal.hide();
+    pending = null;
+}
+
+function commitStatus(id, newStatus, reason, notes, amount, pms) {
+    const d = find(id);
+    if (!d) return;
+    const now = new Date();
+    d.status = newStatus;
+    // Fully posted → Payment Posted matches Payment Total (Remaining becomes $0)
+    if (newStatus === 'Posted') d.amountPosted = d.paymentTotal;
+    // Partial posted → Payment Posted is the entered amount (Remaining recalculated)
+    else if (amount !== null && amount !== undefined) d.amountPosted = amount;
+    if (pms) d.pms = pms;
+    d.lastModified = now.toLocaleDateString('en-US');
+    d.modifiedBy = CURRENT_USER;
+
+    // Compose the activity note (surface PMS when chosen)
+    let logNotes = notes || '';
+    if (pms) logNotes = `PMS: ${pms}` + (logNotes ? ` — ${logNotes}` : '');
+    if (!logNotes) logNotes = 'Status changed to ' + newStatus;
+
+    d.activity.unshift({
+        transactionDate: d.depositDate,
+        modifiedDate: now.toLocaleString('en-US'),
+        user: CURRENT_USER,
+        status: newStatus,
+        reason: reason || '-',
+        notes: logNotes
+    });
+    render();
+    flash('Status updated to ' + newStatus);
+}
+
+// ---- Activity Log ---------------------------------------------------------
+function viewActivity(id) {
+    currentActivityId = id;
+    $('#newActivityNote').val('');
+    renderActivity();
+    activityLogModal.show();
+    if (window.feather) feather.replace();
+}
+
+function renderActivity() {
+    const d = find(currentActivityId);
+    const body = $('#activityLogBody').empty();
+    if (!d || !d.activity.length) {
+        body.append('<tr><td colspan="6" class="text-center py-3 text-muted">No activity found.</td></tr>');
+        return;
+    }
+    d.activity.forEach(log => {
+        const badge = (STATUS[log.status] || { badge: 'bg-secondary' }).badge;
+        body.append(`
+        <tr>
+            <td class="small text-nowrap">${log.transactionDate}</td>
+            <td class="small text-nowrap">${log.modifiedDate}</td>
+            <td class="small">${log.user}</td>
+            <td><span class="badge ${badge} rounded-pill">${log.status}</span></td>
+            <td class="small">${log.reason}</td>
+            <td>${log.notes}</td>
+        </tr>`);
+    });
+}
+
+function saveActivityNote() {
+    const note = ($('#newActivityNote').val() || '').trim();
+    if (!note) { flash('Please enter a note.'); return; }
+    const d = find(currentActivityId);
+    const now = new Date();
+    d.activity.unshift({
+        transactionDate: d.depositDate,
+        modifiedDate: now.toLocaleString('en-US'),
+        user: CURRENT_USER,
+        status: d.status,
+        reason: '-',
+        notes: note
+    });
+    $('#newActivityNote').val('');
+    renderActivity();
+    flash('Note added.');
+}
+
+// ---- Export (CSV of current filtered rows) --------------------------------
+function exportResults() {
+    const rows = state.filtered;
+    if (!rows.length) { flash('Nothing to export.'); return; }
+
+    const headers = ['Deposit Date', 'Bank', 'Account', 'Practice', 'Check #',
+        'Carrier', 'Payment Total', 'Payment Posted', 'Remaining', 'Status', 'PMS',
+        'Last Modified Date', 'Modified By'];
+
+    const esc = v => {
+        v = (v === null || v === undefined) ? '' : String(v);
+        return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+
+    const lines = [headers.join(',')];
+    rows.forEach(d => {
+        lines.push([
+            d.depositDate, d.bank, d.account, d.practice, d.checkNo, d.carrier,
+            d.paymentTotal.toFixed(2), d.amountPosted.toFixed(2),
+            (d.paymentTotal - d.amountPosted).toFixed(2),
+            d.status, d.pms || '', d.lastModified, d.modifiedBy
+        ].map(esc).join(','));
+    });
+
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CashPosting_Export.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    flash(`Exported ${rows.length} record(s).`);
+}
+
+// ---- toast-lite -----------------------------------------------------------
+function flash(msg) {
+    const el = $('#toast').text(msg).stop(true, true).fadeIn(120);
+    setTimeout(() => el.fadeOut(400), 1800);
+}
+</script>
+</body>
+</html>
